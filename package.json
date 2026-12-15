@@ -1,0 +1,64 @@
+{
+  "name": "opencode-context-usage",
+  "version": "0.1.0",
+  "description": "OpenCode 2 plugin that gives the AI coding agent a context_usage tool to check its own context window usage: tokens used, model context limit, percent full and tokens remaining. Read-only, zero runtime dependencies, works alongside context pruning and compaction plugins such as DCP.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-v2",
+    "opencode2",
+    "context-window",
+    "context-usage",
+    "context-management",
+    "token-usage",
+    "tokens",
+    "compaction",
+    "agent-tool",
+    "ai-agent",
+    "coding-agent",
+    "llm"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./server.ts",
+  "exports": {
+    ".": "./server.ts",
+    "./server": "./server.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "server.ts",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Slop-Kingdom/opencode-context-usage.git"
+  },
+  "homepage": "https://github.com/Slop-Kingdom/opencode-context-usage#readme",
+  "bugs": {
+    "url": "https://github.com/Slop-Kingdom/opencode-context-usage/issues"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@opencode/plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.3.0",
+    "@types/node": "^22.15.0",
+    "ajv": "^8.17.1",
+    "typescript": "^5.9.0"
+  }
+}
