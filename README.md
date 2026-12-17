@@ -8,7 +8,7 @@ It adds one read-only tool, `context_usage`, that the model can call at any time
 - Read-only: no network, no file writes, no shell, no telemetry
 - Zero runtime dependencies, a few hundred lines of TypeScript
 - No arguments needed: it always inspects the session that calls it
-- Plays well with context-management plugins such as [DCP](https://www.npmjs.com/package/@tarquinen/opencode-dcp) and usage panels such as [opencode-token-usage](https://github.com/chenlongapps/opencode-token-usage)
+- Plays well with context-management plugins such as [opencode-context-pruning](https://github.com/Slop-Kingdom/opencode-context-pruning) or [DCP](https://www.npmjs.com/package/@tarquinen/opencode-dcp) and usage panels such as [opencode-token-usage](https://github.com/chenlongapps/opencode-token-usage)
 
 ## What the agent sees
 
@@ -64,6 +64,39 @@ Restart OpenCode, then ask the agent to call `context_usage`. No `npm install` i
 
 OpenCode 1.x is not supported: V1 plugins and V2 plugins use different APIs.
 
+### NixOS and Home Manager
+
+The repository has no flake of its own; use it as a plain source input:
+
+```nix
+# flake.nix
+inputs.opencode-context-usage = {
+  url = "github:Slop-Kingdom/opencode-context-usage";
+  flake = false;
+};
+
+# home.nix (pass inputs through extraSpecialArgs)
+xdg.configFile."opencode/plugins/opencode-context-usage".source = inputs.opencode-context-usage;
+```
+
+Run `nix flake update opencode-context-usage` to move to a newer commit.
+
+### Install with an AI agent
+
+Paste this to your coding agent:
+
+```text
+Install the OpenCode 2 plugin https://github.com/Slop-Kingdom/opencode-context-usage by following the "Steps for agents" section of its README.
+```
+
+**Steps for agents:**
+
+1. Run `opencode --version`. Stop and tell the user if it is below 2.3.0; OpenCode 1.x plugins use a different API.
+2. If `~/.config/opencode` is a symlink into `/nix/store`, or the user's OpenCode config is managed by Home Manager, do not clone. Add the flake input and `xdg.configFile` lines from the NixOS section to their configuration, show the diff, and tell them to rebuild.
+3. Otherwise run `git clone --depth 1 https://github.com/Slop-Kingdom/opencode-context-usage ~/.config/opencode/plugins/opencode-context-usage`. Do not run `npm install`; the plugin has no runtime dependencies.
+4. Offer to add the `AGENTS.md` line from "Use it with context management" below. Add it only if the user wants it.
+5. Tell the user to restart OpenCode. After the restart, call `context_usage` and show them the result.
+
 ## How usage is measured
 
 The rule matches OpenCode's own sidebar:
@@ -79,7 +112,7 @@ The number is as of the **previous** model request. Tool results returned since 
 
 This plugin only measures. Pair it with something that acts:
 
-- **[DCP (Dynamic Context Pruning)](https://www.npmjs.com/package/@tarquinen/opencode-dcp)** gives the agent a `compress` tool. With `context_usage`, the agent can check the numbers before deciding to compress.
+- **[opencode-context-pruning](https://github.com/Slop-Kingdom/opencode-context-pruning)** gives the agent a `compress` tool and reminds it as the window fills. With `context_usage`, the agent can also check the exact numbers OpenCode measured before deciding to compress. [DCP](https://www.npmjs.com/package/@tarquinen/opencode-dcp) works the same way.
 - **OpenCode's built-in compaction** still works as usual; after it runs, the tool reports `no_measurement` until the next request completes.
 - **Usage panels** for humans, such as [opencode-token-usage](https://github.com/chenlongapps/opencode-token-usage), run alongside without conflict.
 
@@ -99,7 +132,7 @@ The tool reads three things through the plugin API: the calling session's info, 
 Install this plugin; the agent can then call the `context_usage` tool.
 
 **Does it compress or prune context?**
-No. It only reports. Use DCP or OpenCode's compaction for that.
+No. It only reports. Use [opencode-context-pruning](https://github.com/Slop-Kingdom/opencode-context-pruning) or OpenCode's compaction for that.
 
 **Does it need a session ID?**
 No. It always inspects the session that called it.
